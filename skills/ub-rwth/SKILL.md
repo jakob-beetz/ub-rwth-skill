@@ -72,6 +72,7 @@ Das Skript gibt keine Besitzangaben aus. Wenn der Nutzer wissen will, ob ein Tit
 - E-Book-Aufnahmen haben `callNumber: null` (Zugang nur über Alma/VPN) — bei gedruckten Ausgaben steht dort die echte Signatur (z. B. `(1)069501`, `01:ZH 3450 0001+43`).
 - Dieselbe Aufnahme kann Druck- und Online-Ausgabe in getrennten Datensätzen führen: für Signaturen die Print-ISBN suchen, nicht die E-ISBN.
 - Die Dublettenzahl zeigt sich in `hasItem` (mehrfach identische Signatur = mehrere Exemplare).
+- `hasItem` kann Aachener Standorte **außerhalb** der UB nennen: „Gemeinsame Bibliothek der Lehrstühle“ bzw. „Kooperierende Bibliothek der Lehrstühle“ (Signaturen wie `202:FF - Ab 8`). Das ist vor Ort verfügbar, aber kein UB-Bestand — bei „haben wir das?“ beides getrennt nennen, statt den Titel als „nicht vorhanden“ zu melden.
 - Bei leerer Antwort oder `JSONDecodeError`: kurze Pause, dann `curl -s -L -H "Accept: application/json" https://lobid.org/resources/<ID>.json` erneut (Rate-Limit, kein Fehler im Datensatz).
 
 ## Hinweise für die Antwort an den Nutzer
@@ -89,3 +90,12 @@ Das Skript gibt keine Besitzangaben aus. Wenn der Nutzer wissen will, ob ein Tit
 ## Nicht abgedeckt
 
 OAI-PMH von RWTH Publications (`https://publications.rwth-aachen.de/oai2d`, MARC21, nur Harvesting), SRU und Primo. Siehe reference.md.
+
+## Wartung dieser Kopie
+
+Die kanonische, veröffentlichbare Fassung liegt in diesem Repo
+(`jakob-beetz/ub-rwth-skill`, MIT). Nach Änderungen beide Seiten angleichen —
+`diff -r <repo>/skills/ub-rwth ~/.hermes/skills/ub-rwth` —, sonst laufen geteilte
+und lokale Version auseinander. In Beispielen nie `~/.hermes/...` fest verdrahten,
+sondern `SKILL_DIR="${HERMES_HOME:-$HOME/.hermes}/skills/ub-rwth"`, sonst scheitert
+der Skill in fremden Installationen und Profilen.
