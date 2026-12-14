@@ -1,69 +1,89 @@
-# hermes-skills
+# ub-rwth-skill
 
-Agent-Skills für die Hermes-CLI, nutzbar auch in anderen Agenten, die dem
-[Agent Skills](https://agentskills.io/specification)-Format folgen (Claude Code, Codex u. a.).
+Agent-Skill für die Katalogsuche im Bestand der **Universitätsbibliothek der RWTH Aachen**
+(ISIL `DE-82`) über die offene [lobid-resources-API](https://lobid.org/resources) des hbz.
+Funktioniert in Hermes und in jedem Agenten, der dem
+[Agent Skills](https://agentskills.io/specification)-Format folgt (Claude Code, Codex u. a.).
 
-## Enthaltene Skills
+Kein Login, kein API-Key, keine Konfiguration. Alle Abfragen sind rein lesend.
 
-| Skill | Zweck | Abhängigkeiten |
-|---|---|---|
-| [`ub-rwth`](skills/ub-rwth/SKILL.md) | Bestand der Universitätsbibliothek der RWTH Aachen (ISIL `DE-82`) über die offene lobid-resources-API durchsuchen: Titel, Autoren, Abstracts, Inhaltsverzeichnisse, Online-Verfügbarkeit, Signaturen | Python ≥ 3.8, nur Standardbibliothek |
+## Was der Skill kann
+
+- Titel, Autoren, Abstracts, Inhaltsverzeichnisse und Online-Verfügbarkeit im RWTH-Bestand suchen
+- auf den gesamten hbz-Verbund ausweiten (`--all-libraries`)
+- Signaturen und Exemplare nachschlagen (E-Book-Aufnahme vs. gedrucktes Exemplar)
+- Namensvetter disambiguieren (z. B. `contribution.agent.label:"Beetz, Jakob"`)
+- fehlende Abstracts über die ISBN der Druckausgabe nachladen (`--enrich`)
 
 ## Installation
 
 ### Hermes
 
-Als Tap hinzufügen (einmalig je Rechner):
-
 ```bash
-hermes skills tap add <owner>/hermes-skills
-hermes skills browse --source <owner>/hermes-skills
-hermes skills install <owner>/hermes-skills/skills/ub-rwth
+hermes skills install github:jakob-beetz/ub-rwth-skill
 ```
 
-Ohne Tap direkt aus dem Repo installieren:
+Als Tap (mehrere Skills, Updates über `hermes skills update`):
 
 ```bash
-hermes skills install github:<owner>/hermes-skills/skills/ub-rwth
+hermes skills tap add jakob-beetz/ub-rwth-skill
+hermes skills browse --source jakob-beetz/ub-rwth-skill
 ```
 
-Alternativ als geteiltes Verzeichnis einbinden (z. B. Chair-NFS-Share, alle Skills
-unter einem Pfad, Aktualisierung per `git pull`):
+Geteiltes Verzeichnis statt Installation (z. B. Chair-NFS-Share, alle Rechner holen
+Änderungen per `git pull`):
 
 ```yaml
 # ~/.hermes/config.yaml
 skills:
   external_dirs:
-    - /pfad/zu/hermes-skills/skills
+    - /pfad/zu/ub-rwth-skill
 ```
+
+Hinweis: `external_dirs` ist keine Schreibschranke — bei Schreibrechten kann der Agent
+Dateien dort ändern. Für read-only-Freigaben Dateirechte setzen.
 
 ### Andere Agenten
 
 ```bash
-git clone <repo-url> ~/.agents/skills-repo
-ln -s ~/.agents/skills-repo/skills/ub-rwth ~/.agents/skills/ub-rwth
+git clone https://github.com/jakob-beetz/ub-rwth-skill.git ~/.agents/skills/ub-rwth
 ```
 
 ### Ohne Agent (reines CLI-Werkzeug)
 
-Das Suchskript ist eigenständig und braucht nur Python 3:
+Das Suchskript ist eigenständig und braucht nur Python ≥ 3.8 (Standardbibliothek):
 
 ```bash
-python3 skills/ub-rwth/scripts/search_ub_rwth.py --author Beetz --max 20
+python3 scripts/search_ub_rwth.py --help
+python3 scripts/search_ub_rwth.py --author Beetz --max 20
+python3 scripts/search_ub_rwth.py --title Bauentwurfslehre --year-from 2010 --max 40
+python3 scripts/search_ub_rwth.py 'contribution.agent.label:"Beetz, Jakob"' --max 30
 ```
 
-## Nutzung
+Unter Windows `python` statt `python3`.
 
-```bash
-python3 skills/ub-rwth/scripts/search_ub_rwth.py --help
-python3 skills/ub-rwth/scripts/search_ub_rwth.py --author Neufert --title Bauentwurfslehre --max 40
-python3 skills/ub-rwth/scripts/search_ub_rwth.py 'contribution.agent.label:"Beetz, Jakob"' --max 30
+## Beispielausgabe
+
+```
+# 7 Treffer  (q=(contribution.agent.label:"Beetz, Jakob") | filter=hasItem.heldBy.isil:"DE-82")
+
+## Building Information Modeling (2021)
+   Autoren:   Borrmann, André; König, Markus; Koch, Christian; Beetz, Jakob
+   ISBN:      9783658333614
+   lobid:     http://lobid.org/resources/99371115332106441
+   Online:    https://doi.org/10.1007/978-3-658-33361-4
+   RWTH-Zugang (nur im RWTH-Netz/VPN): https://eu04.alma.exlibrisgroup.com/...
 ```
 
-Datenquelle ist die offene [lobid-resources-API](https://lobid.org/resources) des hbz
-(CC0-Daten, keine Registrierung). Alle Abfragen sind rein lesend.
+## Struktur
+
+| Datei | Inhalt |
+|---|---|
+| `SKILL.md` | Anweisungen für den Agenten: Aufruf, Optionen, Recherche- und Antwortregeln |
+| `reference.md` | API-Details, Query-Syntax, Testergebnisse |
+| `scripts/search_ub_rwth.py` | Suchskript (stdlib only) |
 
 ## Lizenz
 
-MIT – siehe [LICENSE](LICENSE). Die abgefragten Katalogdaten unterliegen der Lizenz
-der jeweiligen Quelle (lobid/hbz: CC0).
+Code und Skill-Text: MIT — siehe [LICENSE](LICENSE).
+Die abgefragten Katalogdaten unterliegen der Lizenz der Quelle (lobid/hbz: CC0).
