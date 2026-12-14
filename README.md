@@ -20,15 +20,19 @@ Kein Login, kein API-Key, keine Konfiguration. Alle Abfragen sind rein lesend.
 ### Hermes
 
 ```bash
-hermes skills install github:jakob-beetz/ub-rwth-skill/skills/ub-rwth
+hermes skills install jakob-beetz/ub-rwth-skill/ub-rwth
 ```
 
-Als Tap (mehrere Skills, Updates über `hermes skills update`):
+Das ist die Kurzform; ausgeschrieben funktioniert auch
+`hermes skills install jakob-beetz/ub-rwth-skill/skills/ub-rwth`.
+Ein `github:`-Präfix gibt es in dieser Hermes-Version nicht — der Identifier ist
+`owner/repo/<skill>`, das Repo muss `skills/<skill>/` enthalten.
+
+Optional als Tap registrieren (für `hermes skills update` und Browse-Ansicht):
 
 ```bash
 hermes skills tap add jakob-beetz/ub-rwth-skill
-hermes skills browse --source jakob-beetz/ub-rwth-skill
-hermes skills install jakob-beetz/ub-rwth-skill/skills/ub-rwth
+hermes skills tap list
 ```
 
 Geteiltes Verzeichnis statt Installation (z. B. Chair-NFS-Share, alle Rechner holen
